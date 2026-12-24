@@ -2,6 +2,7 @@
 
 @source '../views/layouts';
 @source '../views/public';
+@source '../views/components';
 
 @theme {
     --font-sans:

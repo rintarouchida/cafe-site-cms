@@ -11,6 +11,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             ShopSeeder::class,
+            MediaSeeder::class,
+            MenuSeeder::class,
+            GallerySeeder::class,
         ]);
     }
 }

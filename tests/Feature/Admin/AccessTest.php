@@ -43,3 +43,16 @@ test('メニューの表示が権限に合う', function (bool $isAdmin) {
             ->missing('auth.user.password'),
     );
 })->with(['管理者' => true, 'スタッフ' => false]);
+
+test('スタッフも管理者も、メニュー、ギャラリー、画像の画面を開ける', function (string $path) {
+    $this->get($path)->assertRedirect('/login');
+
+    foreach ([User::factory()->create(), User::factory()->admin()->create()] as $user) {
+        $this->actingAs($user)->get($path)->assertOk();
+    }
+})->with(['/admin/menu', '/admin/gallery', '/admin/media']);
+
+test('未ログインでは画像を登録できない', function () {
+    $this->post('/admin/media')->assertRedirect('/login');
+    $this->getJson('/admin/media/picker')->assertUnauthorized();
+});

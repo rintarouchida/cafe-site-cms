@@ -7,8 +7,10 @@
         <meta name="description" content="@yield('description')">
         <link rel="icon" href="/favicon.ico" sizes="any">
         @vite('resources/css/public.css')
+        @stack('scripts')
     </head>
     <body class="bg-cream text-ink font-sans antialiased">
+        <x-site-header :shop="$shop" />
         @yield('content')
     </body>
 </html>
