@@ -1,0 +1,12 @@
+@import 'tailwindcss' source(none);
+
+@source '../views/layouts';
+@source '../views/public';
+
+@theme {
+    --font-sans:
+        system-ui, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+    --color-cream: #faf6ef;
+    --color-wood: #6b4a32;
+    --color-ink: #3b2f27;
+}
