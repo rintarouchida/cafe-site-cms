@@ -22,4 +22,12 @@ class ShopSetting extends Model
     {
         return self::query()->firstOrFail();
     }
+
+    /**
+     * お客様へのメールの末尾に付ける署名。
+     */
+    public function mailSignature(): string
+    {
+        return "--\n{$this->name}\n{$this->address}\n電話 {$this->phone}";
+    }
 }

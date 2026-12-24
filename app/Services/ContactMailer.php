@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Mail\ContactAutoReply;
 use App\Mail\ContactReceived;
+use App\Mail\ContactReplyMail;
 use App\Models\Contact;
+use App\Models\ContactReply;
 use App\Models\ShopSetting;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Log;
@@ -12,11 +14,13 @@ use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * 問い合わせの保存後に、店舗への通知とお客様への自動返信を送る。
- * どちらかに失敗しても、もう一方と受付の処理は続ける。
+ * 問い合わせに関するメールを送る。失敗しても例外にせず、個人情報を除いてログに残す。
  */
 class ContactMailer
 {
+    /**
+     * 受付の直後に、店舗への通知とお客様への自動返信を送る。片方に失敗しても、もう一方は送る。
+     */
     public function send(Contact $contact): void
     {
         $shop = ShopSetting::current();
@@ -30,6 +34,11 @@ class ContactMailer
         }
 
         $contact->save();
+    }
+
+    public function sendReply(ContactReply $reply): bool
+    {
+        return $this->deliver($reply->contact, $reply->contact->email, new ContactReplyMail(ShopSetting::current(), $reply));
     }
 
     private function deliver(Contact $contact, string $to, Mailable $mail): bool

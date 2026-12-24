@@ -6,7 +6,4 @@
 
 お心当たりがない場合は、お手数ですがこのメールを破棄してください。
 
---
-{!! $shop->name !!}
-{!! $shop->address !!}
-電話 {!! $shop->phone !!}
+{!! $shop->mailSignature() !!}

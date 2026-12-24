@@ -1,0 +1,3 @@
+{!! $reply->body !!}
+
+{!! $shop->mailSignature() !!}
