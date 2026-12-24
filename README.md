@@ -1,0 +1,54 @@
+# カフェの店舗サイト + 簡易CMS + 問い合わせ管理
+
+架空のカフェ「サンプル珈琲店」を題材にしたポートフォリオです。
+要件は [docs/requirements.md](docs/requirements.md)、作業の状況は [docs/tasks](docs/tasks) にあります。
+
+## 必要なもの
+
+- Docker Desktop(PHP、Composer、Node.jsを別途入れる必要はありません)
+
+## 環境構築
+
+プロジェクトのフォルダーで、上から順に実行します。初回はイメージの作成に時間がかかります。
+
+```bash
+cp .env.example .env
+
+docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
+  -v "$PWD":/app -w /app laravelsail/php83-composer:latest \
+  composer install --ignore-platform-req='ext-*'
+
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail npm ci
+./vendor/bin/sail npm run build
+```
+
+| 画面                  | URL                         |
+| --------------------- | --------------------------- |
+| 公開サイト            | http://localhost:8080       |
+| 管理画面              | http://localhost:8080/admin |
+| 届いたメール(Mailpit) | http://localhost:8025       |
+
+ポートが他と重なる場合は、`.env` の `APP_PORT`、`VITE_PORT`、`FORWARD_*` を変えます。`APP_PORT` を変えたら `APP_URL` も合わせます。
+
+## 確認用のアカウント
+
+ローカル専用です。パスワードはどちらも `password` です。
+
+| 権限     | メールアドレス    |
+| -------- | ----------------- |
+| 管理者   | admin@example.com |
+| スタッフ | staff@example.com |
+
+## よく使うコマンド
+
+```bash
+./vendor/bin/sail npm run dev                      # 画面の変更をすぐ反映する
+./vendor/bin/sail artisan test                     # 自動テスト
+./vendor/bin/sail composer types:check             # PHPの静的解析
+./vendor/bin/sail npm run types:check              # 画面側の型チェック
+./vendor/bin/sail artisan migrate:fresh --seed     # データを消して初期状態に戻す
+./vendor/bin/sail down                             # 停止(データは残る)
+```
