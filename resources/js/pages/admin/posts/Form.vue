@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index, store, update } from '@/routes/admin/posts';
-import type { PickerMedia } from '@/types';
+import type { PickerMedia, PostVisibility } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'お知らせ', href: index() }] },
@@ -20,10 +20,12 @@ const props = defineProps<{
         title: string;
         slug: string;
         body: string;
-        status: 'draft' | 'published';
+        visibility: PostVisibility;
+        scheduled_at: string | null;
     } | null;
     thumbnail: PickerMedia | null;
     wasPublished: boolean;
+    minScheduledAt: string;
     urlPrefix: string;
 }>();
 
@@ -34,7 +36,8 @@ const form = useForm({
     title: props.post?.title ?? '',
     slug: props.post?.slug ?? '',
     body: props.post?.body ?? '',
-    status: props.post?.status ?? 'draft',
+    visibility: props.post?.visibility ?? 'draft',
+    scheduled_at: props.post?.scheduled_at ?? '',
     thumbnail_id: null as number | null,
 });
 
@@ -105,14 +108,37 @@ const save = () => {
         <fieldset class="grid gap-2">
             <legend class="mb-2 text-sm font-medium">公開の状態</legend>
             <label class="flex items-center gap-2 text-sm">
-                <input v-model="form.status" type="radio" value="draft" />
+                <input v-model="form.visibility" type="radio" value="draft" />
                 下書き(サイトには出ません)
             </label>
             <label class="flex items-center gap-2 text-sm">
-                <input v-model="form.status" type="radio" value="published" />
-                公開
+                <input
+                    v-model="form.visibility"
+                    type="radio"
+                    value="published"
+                />
+                {{ wasPublished ? '公開' : '今すぐ公開' }}
             </label>
-            <InputError :message="form.errors.status" />
+            <label v-if="!wasPublished" class="flex items-center gap-2 text-sm">
+                <input
+                    v-model="form.visibility"
+                    type="radio"
+                    value="scheduled"
+                />
+                日時を指定して公開
+            </label>
+            <InputError :message="form.errors.visibility" />
+            <div v-if="form.visibility === 'scheduled'" class="mt-1 grid gap-2">
+                <Label for="scheduled_at">公開する日時(日本時間)</Label>
+                <Input
+                    id="scheduled_at"
+                    v-model="form.scheduled_at"
+                    type="datetime-local"
+                    :min="minScheduledAt"
+                    class="w-60 max-w-full"
+                />
+                <InputError :message="form.errors.scheduled_at" />
+            </div>
         </fieldset>
         <div class="flex gap-3">
             <Button type="submit" :disabled="form.processing">保存する</Button>

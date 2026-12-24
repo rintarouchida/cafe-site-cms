@@ -17,7 +17,8 @@ class DashboardController extends Controller
             'newContactCount' => Contact::query()->where('status', ContactStatus::New)->count(),
             'contacts' => Contact::query()->latest()->latest('id')->limit(5)->get()
                 ->map(fn (Contact $contact) => $contact->toSummary()),
-            'posts' => Post::query()->latest('id')->limit(5)->get(['id', 'title', 'status']),
+            'posts' => Post::query()->latest('id')->limit(5)->get()
+                ->map(fn (Post $post) => $post->toSummary()),
         ]);
     }
 }

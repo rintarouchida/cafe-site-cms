@@ -6,20 +6,14 @@ import PostStatusBadge from '@/components/PostStatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { create, destroy, edit, index } from '@/routes/admin/posts';
 import { show } from '@/routes/news';
-import type { Paginated } from '@/types';
+import type { Paginated, PostSummary } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'お知らせ', href: index() }] },
 });
 
 defineProps<{
-    posts: Paginated<{
-        id: number;
-        title: string;
-        slug: string;
-        status: 'draft' | 'published';
-        published_at: string | null;
-    }>;
+    posts: Paginated<PostSummary>;
 }>();
 </script>
 
@@ -45,15 +39,20 @@ defineProps<{
                     <p
                         class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
                     >
-                        <PostStatusBadge :status="post.status" />
+                        <PostStatusBadge :visibility="post.visibility" />
                         <span v-if="post.published_at">
-                            公開日 {{ post.published_at }}
+                            {{
+                                post.visibility === 'scheduled'
+                                    ? '公開予定'
+                                    : '公開日'
+                            }}
+                            {{ post.published_at }}
                         </span>
                     </p>
                 </div>
                 <div class="flex gap-2">
                     <Button
-                        v-if="post.status === 'published'"
+                        v-if="post.visibility === 'published'"
                         variant="outline"
                         size="sm"
                         as-child
