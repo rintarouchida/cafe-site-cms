@@ -5,7 +5,7 @@
         <a href="{{ route('home') }}" class="text-wood text-lg font-bold">{{ $shop->name }}</a>
         <nav aria-label="サイト内のページ">
             <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                @foreach (['news.index' => 'お知らせ', 'menu' => 'メニュー', 'gallery' => 'ギャラリー', 'shop' => '店舗情報'] as $route => $label)
+                @foreach (['news.index' => 'お知らせ', 'menu' => 'メニュー', 'gallery' => 'ギャラリー', 'shop' => '店舗情報', 'contact.create' => 'お問い合わせ'] as $route => $label)
                     <li>
                         <a
                             href="{{ route($route) }}"
