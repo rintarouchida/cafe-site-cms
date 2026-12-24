@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'accepted' => ':attributeが必要です。',
     'after' => ':attributeは:dateより後にしてください。',
     'after_or_equal' => ':attributeは:date以降にしてください。',
     'array' => ':attributeの形式が正しくありません。',
