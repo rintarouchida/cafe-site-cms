@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ShopSetting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -44,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                 // 表示の切り替え用。可否の判定は、必ずサーバー側のPolicyで行う
                 'can' => [
                     'manageShop' => $request->user()?->can('update', ShopSetting::class) ?? false,
+                    'manageUsers' => $request->user()?->can('viewAny', User::class) ?? false,
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

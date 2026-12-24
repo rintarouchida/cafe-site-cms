@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Notifications\StaffInvitation;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
@@ -50,6 +52,25 @@ class User extends Authenticatable
                 'user_id' => $this->id,
                 'exception' => $e::class,
             ]);
+        }
+    }
+
+    /**
+     * 追加された本人に、パスワード設定用のメールを送る。送れたかどうかを返す。
+     */
+    public function sendInvitation(): bool
+    {
+        try {
+            $this->notify(new StaffInvitation(Password::broker()->createToken($this)));
+
+            return true;
+        } catch (TransportExceptionInterface $e) {
+            Log::error('スタッフの招待メールを送信できませんでした。', [
+                'user_id' => $this->id,
+                'exception' => $e::class,
+            ]);
+
+            return false;
         }
     }
 

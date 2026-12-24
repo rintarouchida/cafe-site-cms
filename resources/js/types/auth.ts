@@ -9,5 +9,6 @@ export type Auth = {
     user: User;
     can: {
         manageShop: boolean;
+        manageUsers: boolean;
     };
 };
