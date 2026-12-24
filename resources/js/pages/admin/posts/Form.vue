@@ -71,6 +71,9 @@ const save = () => {
         <div class="grid gap-2">
             <span id="body-label" class="text-sm font-medium">本文</span>
             <RichTextEditor v-model="form.body" labelledby="body-label" />
+            <p v-if="$page.props.demo" class="text-sm text-muted-foreground">
+                デモでは、リンクは保存するときに外れます。
+            </p>
             <InputError :message="form.errors.body" />
         </div>
         <div class="grid gap-2" role="group" aria-labelledby="thumbnail-label">

@@ -25,6 +25,11 @@ class PostBodySanitizer
             $config = $config->allowElement($element);
         }
 
+        // デモでは、宣伝への悪用を防ぐためリンクを外し、文字だけを残す
+        if (config('app.demo')) {
+            $config = $config->blockElement('a');
+        }
+
         $this->sanitizer = new HtmlSanitizer($config);
     }
 

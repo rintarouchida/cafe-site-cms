@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ContactStatus;
+use App\Models\Concerns\BelongsToDemoVisitor;
 use App\Policies\ContactPolicy;
 use Carbon\CarbonImmutable;
 use Database\Factories\ContactFactory;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UsePolicy(ContactPolicy::class)]
 class Contact extends Model
 {
+    use BelongsToDemoVisitor;
+
     /** @use HasFactory<ContactFactory> */
     use HasFactory;
 

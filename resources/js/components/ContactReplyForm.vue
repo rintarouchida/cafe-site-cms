@@ -57,6 +57,9 @@ const send = () =>
                 class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
             />
             <p class="text-sm text-muted-foreground">
+                <template v-if="$page.props.demo"
+                    >デモのため、メールは送信されません。</template
+                >
                 末尾に、店名、住所、電話番号が自動で付きます。
             </p>
             <InputError :message="form.errors.body" />

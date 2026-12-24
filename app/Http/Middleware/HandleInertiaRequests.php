@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'demo' => (bool) config('app.demo'),
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'role']),
                 // 表示の切り替え用。可否の判定は、必ずサーバー側のPolicyで行う

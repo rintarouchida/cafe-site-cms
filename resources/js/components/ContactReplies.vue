@@ -49,7 +49,11 @@ const send = () => {
                     class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
                 >
                     <Badge :variant="reply.sent ? 'outline' : 'destructive'">{{
-                        reply.sent ? '送信済み' : '未送信'
+                        !reply.sent
+                            ? '未送信'
+                            : $page.props.demo
+                              ? '記録のみ(デモ)'
+                              : '送信済み'
                     }}</Badge>
                     <span>{{ reply.date }}</span>
                     <span class="break-words">{{ reply.author_name }}</span>

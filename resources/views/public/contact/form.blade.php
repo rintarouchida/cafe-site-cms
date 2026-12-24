@@ -13,6 +13,13 @@
         <h1 class="text-wood text-2xl font-bold">お問い合わせ</h1>
         <p class="mt-2 text-sm">お急ぎの場合は、お電話(<a href="tel:{{ preg_replace('/[^0-9+]/', '', $shop->phone) }}" class="underline">{{ $shop->phone }}</a>)をご利用ください。</p>
 
+        @if (config('app.demo'))
+            <p class="border-leaf bg-sage mt-6 rounded-xl border p-4">
+                <strong>デモのため、実在の個人情報は入力しないでください。</strong><br>
+                例:お名前「見本 花子」、メールアドレス「hanako@example.com」。送った内容は、あなたのブラウザーからだけ見え、毎日1回消えます。メールは送信されません。
+            </p>
+        @endif
+
         @if ($errors->any())
             <p role="alert" class="mt-6 rounded-xl border border-red-700 bg-white p-4 font-bold text-red-700">
                 {{ $errors->first('send') ?: '入力内容をご確認ください。' }}

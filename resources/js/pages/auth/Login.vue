@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { login as demoLogin } from '@/routes/demo';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -21,6 +22,15 @@ defineOptions({
 defineProps<{
     status?: string;
 }>();
+
+const demoRoles = [
+    { value: 'admin', label: '管理者', note: 'すべての画面を使えます。' },
+    {
+        value: 'staff',
+        label: 'スタッフ',
+        note: '店舗情報とスタッフの管理、問い合わせの削除はできません。',
+    },
+] as const;
 </script>
 
 <template>
@@ -33,7 +43,26 @@ defineProps<{
         {{ status }}
     </div>
 
+    <div v-if="$page.props.demo" class="grid gap-4">
+        <p class="text-sm">
+            架空の店舗のデモです。登録も入力もなしで、管理画面を試せます。編集した内容は毎日、初期状態に戻ります。
+        </p>
+        <Form
+            v-for="role in demoRoles"
+            :key="role.value"
+            v-bind="demoLogin.form(role.value)"
+            v-slot="{ processing }"
+            class="grid gap-1"
+        >
+            <Button type="submit" :disabled="processing"
+                >{{ role.label }}として試す</Button
+            >
+            <p class="text-sm text-muted-foreground">{{ role.note }}</p>
+        </Form>
+    </div>
+
     <Form
+        v-else
         v-bind="store.form()"
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"

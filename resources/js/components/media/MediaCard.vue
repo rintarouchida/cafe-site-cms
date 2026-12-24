@@ -32,7 +32,7 @@ const save = () =>
                     説明を保存
                 </Button>
                 <DeleteButton
-                    v-if="!media.usages.length"
+                    v-if="!media.usages.length && !$page.props.demo"
                     :action="destroy(media.id)"
                     title="画像を削除しますか?"
                     description="削除した画像は元に戻せません。"

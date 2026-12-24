@@ -74,7 +74,9 @@ class ContactReplyController extends Controller
         Contact::query()->whereKey($reply->contact_id)->where('status', ContactStatus::New)
             ->update(['status' => ContactStatus::InProgress]);
 
-        return $this->back($reply->contact, 'success', '返信を送信しました。');
+        return $this->back($reply->contact, 'success', config('app.demo')
+            ? '返信を記録しました。デモのため、メールは送信していません。'
+            : '返信を送信しました。');
     }
 
     private function back(Contact $contact, string $type, string $message): RedirectResponse

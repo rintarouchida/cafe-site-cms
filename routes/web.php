@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
@@ -16,6 +17,8 @@ Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('/shop', ShopController::class)->name('shop');
 Route::get('/privacy', PrivacyController::class)->name('privacy');
+
+Route::post('/demo/login/{role}', DemoLoginController::class)->middleware('throttle:20,1')->name('demo.login');
 
 Route::controller(ContactController::class)->prefix('contact')->name('contact.')->group(function () {
     Route::get('/', 'create')->name('create');

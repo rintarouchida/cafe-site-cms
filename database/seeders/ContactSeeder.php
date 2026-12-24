@@ -7,6 +7,7 @@ use App\Models\Contact;
 use App\Models\ContactReply;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 /**
  * 人物と連絡先は、すべて架空のもの。
@@ -29,11 +30,12 @@ class ContactSeeder extends Seeder
         foreach ($contacts as $index => [$name, $daysAgo, $status, $body, $extra, $reply]) {
             $receivedAt = now()->toImmutable()->subDays($daysAgo)->setTime(14, 0);
 
-            $contact = Contact::factory()->create([
+            $contact = Contact::query()->forceCreate([
                 'name' => $name,
                 'email' => 'customer'.($index + 1).'@example.com',
                 'body' => $body,
                 'status' => $status,
+                'submission_token' => (string) Str::uuid(),
                 'privacy_agreed_at' => $receivedAt,
                 'notified_at' => $receivedAt,
                 'auto_replied_at' => $receivedAt,
@@ -42,7 +44,9 @@ class ContactSeeder extends Seeder
             ]);
 
             if ($status !== ContactStatus::New) {
-                ContactReply::factory()->for($contact)->create([
+                ContactReply::query()->forceCreate([
+                    'contact_id' => $contact->id,
+                    'submission_token' => (string) Str::uuid(),
                     'user_id' => $staff?->id,
                     'author_name' => $staff->name ?? '見本 スタッフ',
                     'subject' => 'お問い合わせの件(サンプル珈琲店)',
