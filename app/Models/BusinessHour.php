@@ -34,6 +34,14 @@ class BusinessHour extends Model
         return Attribute::get(fn (?string $value) => self::withoutSeconds($value));
     }
 
+    /**
+     * 公開サイトに出す文。
+     */
+    public function label(): string
+    {
+        return $this->is_closed ? '定休日' : "{$this->open_time}〜{$this->close_time}";
+    }
+
     private static function withoutSeconds(?string $time): ?string
     {
         return $time === null ? null : substr($time, 0, 5);

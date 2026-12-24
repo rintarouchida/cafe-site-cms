@@ -1,5 +1,7 @@
 @import 'tailwindcss' source(none);
 
+@import './post-body.css';
+
 @source '../views/layouts';
 @source '../views/public';
 @source '../views/components';

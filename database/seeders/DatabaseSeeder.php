@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             MediaSeeder::class,
             MenuSeeder::class,
             GallerySeeder::class,
+            PostSeeder::class,
         ]);
     }
 }

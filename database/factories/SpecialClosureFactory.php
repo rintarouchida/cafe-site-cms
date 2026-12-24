@@ -16,7 +16,8 @@ class SpecialClosureFactory extends Factory
     public function definition(): array
     {
         return [
-            'date' => fake()->unique()->dateTimeBetween('+1 day', '+1 year')->format('Y-m-d'),
+            // 日付の重複を防ぐため、何日後かを重ならないように選ぶ
+            'date' => today()->addDays(fake()->unique()->numberBetween(1, 365))->toDateString(),
             'reason' => null,
         ];
     }

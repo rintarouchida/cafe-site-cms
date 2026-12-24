@@ -32,7 +32,7 @@ class Media extends Model
     use HasFactory;
 
     /** usages() で使う関連 */
-    public const array USAGE_RELATIONS = ['menuItems', 'galleryPhoto'];
+    public const array USAGE_RELATIONS = ['menuItems', 'galleryPhoto', 'posts'];
 
     protected $table = 'media';
 
@@ -58,6 +58,14 @@ class Media extends Model
     }
 
     /**
+     * @return HasMany<Post, $this>
+     */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class, 'thumbnail_id');
+    }
+
+    /**
      * 使用箇所。1つでもあれば削除できない。
      *
      * @return list<string>
@@ -69,6 +77,7 @@ class Media extends Model
         return [
             ...$this->menuItems->map(fn (MenuItem $item) => "メニュー「{$item->name}」")->values()->all(),
             ...($this->galleryPhoto ? ['ギャラリー'] : []),
+            ...$this->posts->map(fn (Post $post) => "お知らせ「{$post->title}」")->values()->all(),
         ];
     }
 

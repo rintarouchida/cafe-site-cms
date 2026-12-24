@@ -26,8 +26,7 @@ class ShopSettingController extends Controller
                 ->orderBy('weekday')
                 ->get(['weekday', 'open_time', 'close_time', 'is_closed']),
             'closures' => SpecialClosure::query()
-                ->where('date', '>=', today()->toDateString())
-                ->orderBy('date')
+                ->upcoming()
                 ->get()
                 ->map(fn (SpecialClosure $closure) => [
                     'id' => $closure->id,
