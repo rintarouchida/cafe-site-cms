@@ -28,6 +28,10 @@ defineProps<{
     <div class="grid max-w-4xl gap-6 p-4 md:p-6">
         <h1 class="text-xl font-semibold">問い合わせ</h1>
 
+        <p v-if="$page.props.demo" class="text-sm">
+            デモでは、見本と、あなたが送った問い合わせだけが表示されます。
+        </p>
+
         <nav class="flex flex-wrap gap-2" aria-label="状況で絞り込む">
             <Button
                 v-for="option in [

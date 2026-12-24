@@ -89,11 +89,15 @@ const uploadFile = async (event: Event) => {
             <DialogHeader>
                 <DialogTitle>画像を選ぶ</DialogTitle>
                 <DialogDescription>
-                    登録済みの画像から選ぶか、新しい画像を登録します。
+                    {{
+                        $page.props.demo
+                            ? '登録済みの画像から選びます。デモでは、新しい画像は登録できません。'
+                            : '登録済みの画像から選ぶか、新しい画像を登録します。'
+                    }}
                 </DialogDescription>
             </DialogHeader>
 
-            <div class="grid gap-2">
+            <div v-if="!$page.props.demo" class="grid gap-2">
                 <Label for="picker-upload">新しい画像を登録</Label>
                 <input
                     id="picker-upload"

@@ -11,6 +11,12 @@
         @stack('scripts')
     </head>
     <body class="bg-cream text-ink font-sans antialiased">
+        @if (config('app.demo'))
+            <p class="bg-leaf px-4 py-2 text-center text-sm text-white">
+                架空の店舗のデモサイトです。内容は毎日、初期状態に戻ります。
+                <a href="{{ route('login') }}" class="inline-block py-1 font-bold underline">管理画面を試す</a>
+            </p>
+        @endif
         <x-site-header :shop="$shop" />
         @yield('content')
         <x-site-footer :shop="$shop" />

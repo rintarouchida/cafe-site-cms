@@ -41,7 +41,10 @@ const save = () =>
     <div class="grid gap-6 p-4 md:p-6">
         <h1 class="text-xl font-semibold">画像</h1>
 
-        <Card class="max-w-3xl">
+        <p v-if="$page.props.demo" class="text-sm">
+            デモでは、画像の登録と削除はできません。説明の編集は試せます。
+        </p>
+        <Card v-else class="max-w-3xl">
             <CardHeader>
                 <CardTitle as="h2">新しい画像を登録</CardTitle>
             </CardHeader>

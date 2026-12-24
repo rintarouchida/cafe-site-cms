@@ -25,10 +25,14 @@ defineProps<{
     <div class="grid max-w-4xl gap-6 p-4 md:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-xl font-semibold">スタッフ</h1>
-            <Button as-child
+            <Button v-if="!$page.props.demo" as-child
                 ><Link :href="create()">スタッフを追加</Link></Button
             >
         </div>
+
+        <p v-if="$page.props.demo" class="text-sm">
+            デモでは、スタッフの追加、編集、削除はできません。
+        </p>
 
         <Alert v-if="invitationFailed" variant="destructive">
             <AlertTitle class="line-clamp-none"
@@ -71,7 +75,7 @@ defineProps<{
                         {{ user.email }}
                     </p>
                 </div>
-                <div class="flex gap-2">
+                <div v-if="!$page.props.demo" class="flex gap-2">
                     <Button variant="outline" size="sm" as-child>
                         <Link
                             :href="edit(user.id)"

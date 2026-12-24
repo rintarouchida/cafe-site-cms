@@ -23,6 +23,11 @@ class SecurityHeaders
             'Content-Security-Policy' => "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
         ]);
 
+        // デモは検索結果に出さない。制作紹介ページだけは除く
+        if (config('app.demo') && ! $request->routeIs('works')) {
+            $response->headers->set('X-Robots-Tag', 'noindex');
+        }
+
         return $response;
     }
 }

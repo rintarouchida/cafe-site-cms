@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToDemoVisitor;
 use Carbon\CarbonImmutable;
 use Database\Factories\ContactReplyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['subject', 'body', 'submission_token'])]
 class ContactReply extends Model
 {
+    use BelongsToDemoVisitor;
+
     /** @use HasFactory<ContactReplyFactory> */
     use HasFactory;
 
