@@ -18,10 +18,6 @@ class TodayBusinessHours
             return '臨時休業';
         }
 
-        $hours = BusinessHour::query()->where('weekday', $today->dayOfWeek)->firstOrFail();
-
-        return $hours->is_closed
-            ? '定休日'
-            : "{$hours->open_time}〜{$hours->close_time}";
+        return BusinessHour::query()->where('weekday', $today->dayOfWeek)->firstOrFail()->label();
     }
 }

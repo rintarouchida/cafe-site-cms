@@ -12,5 +12,6 @@
     <body class="bg-cream text-ink font-sans antialiased">
         <x-site-header :shop="$shop" />
         @yield('content')
+        <x-site-footer :shop="$shop" />
     </body>
 </html>

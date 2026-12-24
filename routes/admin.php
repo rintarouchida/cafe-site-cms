@@ -5,12 +5,15 @@ use App\Http\Controllers\Admin\GalleryPhotoController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuCategoryController;
 use App\Http\Controllers\Admin\MenuItemController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ShopSettingController;
 use App\Http\Controllers\Admin\SpecialClosureController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::inertia('/', 'admin/Dashboard')->name('dashboard');
+
+    Route::resource('posts', PostController::class)->except('show');
 
     Route::get('media/picker', [MediaController::class, 'picker'])->name('media.picker');
     Route::resource('media', MediaController::class)->only(['index', 'store', 'update', 'destroy'])

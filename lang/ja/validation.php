@@ -14,6 +14,7 @@ return [
     'date_format' => ':attributeの形式が正しくありません。',
     'distinct' => ':attributeが重複しています。',
     'email' => ':attributeは正しいメールアドレスの形式で入力してください。',
+    'enum' => '選んだ:attributeが正しくありません。',
     'exists' => '選んだ:attributeが見つかりません。',
     'file' => ':attributeはファイルで指定してください。',
     'integer' => ':attributeは整数で入力してください。',
