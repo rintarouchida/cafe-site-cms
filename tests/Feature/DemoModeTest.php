@@ -194,3 +194,18 @@ test('DEMO_MODE=false では、初期化コマンドを実行してもデータ�
     expect($dump())->toBe($before);
     $this->assertModelExists($contact);
 });
+
+test('制作紹介ページは、架空の店舗と明記し、検索結果に出す', function () {
+    $this->seed(ShopSeeder::class);
+
+    $this->get('/works')->assertOk()->assertHeaderMissing('X-Robots-Tag')
+        ->assertSee('架空の店舗です')->assertSee(route('login'));
+});
+
+test('通常の環境では、制作紹介ページを公開しない', function () {
+    config(['app.demo' => false]);
+    $this->seed(ShopSeeder::class);
+
+    $this->get('/works')->assertNotFound();
+    $this->get('/')->assertOk()->assertDontSee('/works')->assertDontSee('デモサイト');
+});
