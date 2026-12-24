@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\ContactStatus;
+use App\Policies\ContactPolicy;
 use Carbon\CarbonImmutable;
 use Database\Factories\ContactFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,6 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $created_at
  */
 #[Fillable(['name', 'email', 'phone', 'body', 'status', 'submission_token', 'privacy_agreed_at'])]
+#[UsePolicy(ContactPolicy::class)]
 class Contact extends Model
 {
     /** @use HasFactory<ContactFactory> */

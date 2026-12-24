@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             MenuSeeder::class,
             GallerySeeder::class,
             PostSeeder::class,
+            ContactSeeder::class,
         ]);
     }
 }

@@ -5,6 +5,7 @@ import {
     Image,
     Images,
     LayoutGrid,
+    Mail,
     Newspaper,
     Store,
 } from '@lucide/vue';
@@ -22,6 +23,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes/admin';
+import { index as contactsIndex } from '@/routes/admin/contacts';
 import { index as galleryIndex } from '@/routes/admin/gallery';
 import { index as mediaIndex } from '@/routes/admin/media';
 import { index as menuIndex } from '@/routes/admin/menu';
@@ -33,6 +35,7 @@ const page = usePage();
 
 const mainNavItems = computed<NavItem[]>(() => [
     { title: 'ホーム', href: dashboard(), icon: LayoutGrid },
+    { title: '問い合わせ', href: contactsIndex(), icon: Mail },
     { title: 'お知らせ', href: postsIndex(), icon: Newspaper },
     { title: 'メニュー', href: menuIndex(), icon: Coffee },
     { title: 'ギャラリー', href: galleryIndex(), icon: Images },
