@@ -3,7 +3,7 @@
 [![CI](https://github.com/rintarouchida/cafe-site-cms/actions/workflows/ci.yml/badge.svg)](https://github.com/rintarouchida/cafe-site-cms/actions/workflows/ci.yml)
 
 架空のカフェ「サンプル珈琲店」を題材にしたポートフォリオです。
-要件は [docs/requirements.md](docs/requirements.md)、作業の状況は [docs/tasks](docs/tasks) にあります。
+要件は [docs/requirements.md](docs/requirements.md)、作業の状況は [docs/tasks](docs/tasks)、表示速度の記録は [docs/lighthouse.md](docs/lighthouse.md) にあります。
 
 ## できること
 
