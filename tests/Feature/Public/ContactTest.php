@@ -163,7 +163,7 @@ test('メールに、お客様の入力内容を載せない', function () {
             ->and($email->getSubject())->not->toContain('花子')
             ->and($email->getHtmlBody())->toBeNull();
     }
-    expect($messages[0]->getOriginalMessage()->getTextBody())->not->toContain('hanako@example.com')->toContain('/admin')
+    expect($messages[0]->getOriginalMessage()->getTextBody())->not->toContain('hanako@example.com')->toContain('/admin/contacts')
         ->and($messages[1]->getOriginalMessage()->toString())->not->toContain('shop@example.com')
         ->and($messages[1]->getOriginalMessage()->getHeaders()->get('Auto-Submitted')->getBody())->toBe('auto-replied');
 });

@@ -21,6 +21,6 @@ class ContactReceived extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'mail.contact.received', with: ['url' => route('admin.dashboard')]);
+        return new Content(text: 'mail.contact.received', with: ['url' => route('admin.contacts.index')]);
     }
 }

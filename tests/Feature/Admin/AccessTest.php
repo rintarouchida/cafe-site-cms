@@ -44,13 +44,13 @@ test('メニューの表示が権限に合う', function (bool $isAdmin) {
     );
 })->with(['管理者' => true, 'スタッフ' => false]);
 
-test('スタッフも管理者も、お知らせ、メニュー、ギャラリー、画像の画面を開ける', function (string $path) {
+test('スタッフも管理者も、問い合わせ、お知らせ、メニュー、ギャラリー、画像の画面を開ける', function (string $path) {
     $this->get($path)->assertRedirect('/login');
 
     foreach ([User::factory()->create(), User::factory()->admin()->create()] as $user) {
         $this->actingAs($user)->get($path)->assertOk();
     }
-})->with(['/admin/posts', '/admin/menu', '/admin/gallery', '/admin/media']);
+})->with(['/admin/contacts', '/admin/posts', '/admin/menu', '/admin/gallery', '/admin/media']);
 
 test('未ログインでは画像を登録できない', function () {
     $this->post('/admin/media')->assertRedirect('/login');

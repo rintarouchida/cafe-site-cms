@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BusinessHourController;
+use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\GalleryPhotoController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuCategoryController;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::inertia('/', 'admin/Dashboard')->name('dashboard');
+
+    Route::resource('contacts', ContactController::class)->only(['index', 'show', 'update', 'destroy']);
 
     Route::resource('posts', PostController::class)->except('show');
 
