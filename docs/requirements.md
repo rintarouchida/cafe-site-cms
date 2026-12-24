@@ -79,6 +79,7 @@ ITに詳しくない発注者が見て触り、「自分の店でも使えそう
 | 画像処理     | PHPのGD                   |                                                                   |
 | テスト       | Pest 4                    | Pest 5はPHP 8.4以上が必要なため使わない。DBはテスト用のMySQL      |
 | ローカル環境 | Laravel Sail(Docker)      | PHP 8.3、MySQL、Mailpit。ポートは8080(画面)、3307(DB)、5174(Vite) |
+| CI | GitHub Actions | 品質チェックと、PHP 8.3・8.4でのテスト。カバレッジ90%以上 |
 
 メールはローカルのMailpitで受け、外部には送らない。
 

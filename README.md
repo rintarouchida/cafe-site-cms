@@ -1,5 +1,7 @@
 # カフェの店舗サイト + 簡易CMS + 問い合わせ管理
 
+[![CI](https://github.com/rintarouchida/cafe-site-cms/actions/workflows/ci.yml/badge.svg)](https://github.com/rintarouchida/cafe-site-cms/actions/workflows/ci.yml)
+
 架空のカフェ「サンプル珈琲店」を題材にしたポートフォリオです。
 要件は [docs/requirements.md](docs/requirements.md)、作業の状況は [docs/tasks](docs/tasks) にあります。
 
@@ -51,4 +53,17 @@ docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
 ./vendor/bin/sail npm run types:check              # 画面側の型チェック
 ./vendor/bin/sail artisan migrate:fresh --seed     # データを消して初期状態に戻す
 ./vendor/bin/sail down                             # 停止(データは残る)
+```
+
+## 自動チェック(CI)
+
+`main` へのpushとプルリクエストのたびに、GitHub Actionsで次を実行します。
+
+- 品質チェック:Pint、PHPStan、画面側の書式とリント、型チェック
+- テスト:PHP 8.3と8.4、MySQL 8.4。`app` のカバレッジが90%を下回ると失敗
+
+同じテストは、手元でも実行できます。
+
+```bash
+./vendor/bin/sail php vendor/bin/pest --coverage --min=90
 ```
