@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BusinessHourController;
 use App\Http\Controllers\Admin\ContactController;
+use App\Http\Controllers\Admin\ContactReplyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryPhotoController;
 use App\Http\Controllers\Admin\MediaController;
@@ -18,6 +19,11 @@ Route::middleware(['auth', 'auth.session'])->prefix('admin')->name('admin.')->gr
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::resource('contacts', ContactController::class)->only(['index', 'show', 'update', 'destroy']);
+    Route::controller(ContactReplyController::class)->prefix('contacts/{contact}/replies')->name('contacts.replies.')
+        ->scopeBindings()->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::post('{reply}/resend', 'resend')->name('resend');
+        });
 
     Route::resource('posts', PostController::class)->except('show');
 

@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { watch } from 'vue';
 import ContactBadges from '@/components/ContactBadges.vue';
+import ContactReplies from '@/components/ContactReplies.vue';
+import ContactReplyForm from '@/components/ContactReplyForm.vue';
 import DeleteButton from '@/components/DeleteButton.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { destroy, index, update } from '@/routes/admin/contacts';
-import type { ContactStatusOption, ContactSummary } from '@/types';
+import type {
+    ContactReply,
+    ContactReplyDraft,
+    ContactStatusOption,
+    ContactSummary,
+} from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: '問い合わせ', href: index() }] },
@@ -19,10 +27,21 @@ const props = defineProps<{
         completed_at: string | null;
     };
     statuses: ContactStatusOption[];
+    replies: ContactReply[];
+    replyDraft: ContactReplyDraft;
     canDelete: boolean;
 }>();
 
 const form = useForm({ status: props.contact.status });
+
+// 返信すると状況が変わるため、選択もそろえる
+watch(
+    () => props.contact.status,
+    (status) => {
+        form.defaults({ status });
+        form.reset();
+    },
+);
 </script>
 
 <template>
@@ -52,7 +71,7 @@ const form = useForm({ status: props.contact.status });
                         >{{ contact.email }}</a
                     >
                     <p class="text-sm text-muted-foreground">
-                        押すと、お使いのメールソフトが開きます。
+                        押すと、お使いのメールソフトが開きます。そこからの返信は、下の履歴には残りません。
                     </p>
                 </dd>
             </div>
@@ -70,8 +89,15 @@ const form = useForm({ status: props.contact.status });
             </div>
         </dl>
 
+        <ContactReplies :contact-id="contact.id" :replies="replies" />
+        <ContactReplyForm
+            :contact-id="contact.id"
+            :to="contact.email"
+            :draft="replyDraft"
+        />
+
         <form
-            class="grid gap-3"
+            class="grid gap-3 border-t pt-6"
             @submit.prevent="
                 form.submit(update(contact.id), { preserveScroll: true })
             "
@@ -114,7 +140,7 @@ const form = useForm({ status: props.contact.status });
                 v-if="canDelete"
                 :action="destroy(contact.id)"
                 title="問い合わせを削除しますか?"
-                :description="`${contact.name}様からの問い合わせを削除します。元に戻せません。`"
+                :description="`${contact.name}様からの問い合わせと、返信の履歴を削除します。元に戻せません。`"
                 label="この問い合わせを削除"
             />
         </div>

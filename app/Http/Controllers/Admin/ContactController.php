@@ -6,9 +6,12 @@ use App\Enums\ContactStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateContactStatusRequest;
 use App\Models\Contact;
+use App\Models\ContactReply;
+use App\Models\ShopSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,6 +38,8 @@ class ContactController extends Controller
     {
         Gate::authorize('view', $contact);
 
+        $shop = ShopSetting::current();
+
         return Inertia::render('admin/contacts/Show', [
             'contact' => [
                 ...$contact->toSummary(),
@@ -42,6 +47,17 @@ class ContactController extends Controller
                 'completed_at' => $contact->completed_at?->isoFormat('YYYY年M月D日 HH:mm'),
             ],
             'statuses' => ContactStatus::options(),
+            'replies' => $contact->replies()->latest('id')->get()->map(fn (ContactReply $reply) => [
+                ...$reply->only(['id', 'author_name', 'subject', 'body']),
+                'sent' => $reply->sent_at !== null,
+                'date' => ($reply->sent_at ?? $reply->created_at)->isoFormat('YYYY年M月D日 HH:mm'),
+            ]),
+            'replyDraft' => [
+                'subject' => "お問い合わせの件({$shop->name})",
+                'body' => "{$contact->name} 様\n\n",
+                'signature' => $shop->mailSignature(),
+                'token' => (string) Str::uuid(),
+            ],
             'canDelete' => $request->user()?->can('delete', $contact) ?? false,
         ]);
     }
