@@ -22,7 +22,7 @@
                                 <p class="mt-1">
                                     {{ number_format($item->price) }}円<span class="text-sm">(税込)</span>
                                     @if ($item->is_sold_out)
-                                        <strong class="ml-2 rounded-full border px-3 py-0.5 text-sm">品切れ</strong>
+                                        <strong class="bg-ink ml-2 inline-block rounded-full px-3 py-0.5 text-sm text-white">品切れ</strong>
                                     @endif
                                 </p>
                                 @if ($item->description)

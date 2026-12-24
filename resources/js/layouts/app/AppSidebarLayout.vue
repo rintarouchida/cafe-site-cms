@@ -22,6 +22,7 @@ withDefaults(defineProps<Props>(), {
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
-        <Toaster />
+        <!-- 画面の下に出すと、スマートフォンで保存ボタンに重なる -->
+        <Toaster position="top-center" />
     </AppShell>
 </template>
