@@ -12,7 +12,7 @@ beforeEach(function () {
     $this->seed(ShopSeeder::class);
     $this->user = User::factory()->create();
     $this->actingAs($this->user);
-    $this->input = ['title' => '冬のお知らせ', 'slug' => 'winter', 'body' => '<p>本文です</p>', 'status' => 'draft', 'thumbnail_id' => null];
+    $this->input = ['title' => '冬のお知らせ', 'slug' => 'winter', 'body' => '<p>本文です</p>', 'visibility' => 'draft', 'thumbnail_id' => null];
 });
 
 test('追加、編集、削除できる', function () {
@@ -25,7 +25,7 @@ test('追加、編集、削除できる', function () {
     $this->get("/admin/posts/{$post->id}/edit")->assertInertia(
         fn (Assert $page) => $page->where('post.slug', 'winter')->where('thumbnail.id', $media->id)->where('wasPublished', false),
     );
-    $this->get('/admin/posts')->assertInertia(fn (Assert $page) => $page->where('posts.data.0.status', 'draft'));
+    $this->get('/admin/posts')->assertInertia(fn (Assert $page) => $page->where('posts.data.0.visibility', 'draft'));
     $this->delete("/admin/media/{$media->id}")->assertInertiaFlash('toast.message', '使用中のため削除できません:お知らせ「冬のお知らせ」');
 
     // 自分のURLのままでも保存できる
@@ -38,7 +38,7 @@ test('追加、編集、削除できる', function () {
 
 test('最初に公開した日時を記録し、再公開しても変えない', function () {
     $this->travelTo($first = CarbonImmutable::parse('2026-12-01 10:00'));
-    $this->post('/admin/posts', [...$this->input, 'status' => 'published']);
+    $this->post('/admin/posts', [...$this->input, 'visibility' => 'published']);
     $post = Post::sole();
     expect($post->published_at->equalTo($first))->toBeTrue();
 
@@ -46,7 +46,7 @@ test('最初に公開した日時を記録し、再公開しても変えない',
     $this->put("/admin/posts/{$post->id}", $this->input);
     expect($post->refresh()->status)->toBe(PostStatus::Draft);
 
-    $this->put("/admin/posts/{$post->id}", [...$this->input, 'status' => 'published']);
+    $this->put("/admin/posts/{$post->id}", [...$this->input, 'visibility' => 'published']);
     expect($post->refresh()->published_at->equalTo($first))->toBeTrue();
 });
 
@@ -76,7 +76,7 @@ test('正しくない入力は保存しない', function (string $field, mixed $
     ['body', '<script>alert(1)</script>'],
     ['body', ['配列']],
     ['body', '<p>'.str_repeat('あ', 21843).'</p>'],
-    ['status', 'scheduled'],
+    ['visibility', 'unknown'],
     ['thumbnail_id', 999999],
 ]);
 
@@ -88,7 +88,7 @@ test('長い本文を途中で切らずに保存する', function () {
 });
 
 test('本文から危険なHTMLを取り除く', function (string $html, string $removed) {
-    $this->post('/admin/posts', [...$this->input, 'status' => 'published', 'body' => "<p>残る文</p>{$html}"])->assertSessionHasNoErrors();
+    $this->post('/admin/posts', [...$this->input, 'visibility' => 'published', 'body' => "<p>残る文</p>{$html}"])->assertSessionHasNoErrors();
 
     expect(Post::sole()->body)->toContain('<p>残る文</p>')->not->toContain($removed);
     $this->get('/news/winter')->assertOk()->assertDontSee($removed, false);
@@ -124,4 +124,83 @@ test('書いた人を削除しても、お知らせは残る', function () {
     $this->user->delete();
 
     expect(Post::sole()->user_id)->toBeNull();
+});
+
+/** 予約の入力 */
+function schedule(string $at): array
+{
+    return [...test()->input, 'visibility' => 'scheduled', 'scheduled_at' => $at];
+}
+
+test('予約すると、一覧に「予約中」と公開予定の日時が出る', function () {
+    $this->travelTo('2026-12-24 10:00');
+    $this->post('/admin/posts', schedule('2026-12-25T09:30'))->assertSessionHasNoErrors();
+
+    $post = Post::sole();
+    expect($post->published_at->format('Y-m-d H:i:s'))->toBe('2026-12-25 09:30:00');
+    foreach (['/admin/posts' => 'posts.data.0', '/admin' => 'posts.0'] as $url => $key) {
+        $this->get($url)->assertInertia(fn (Assert $page) => $page
+            ->where("{$key}.visibility", 'scheduled')->where("{$key}.published_at", '2026年12月25日 09:30'));
+    }
+    $this->get("/admin/posts/{$post->id}/edit")->assertInertia(fn (Assert $page) => $page
+        ->where('post.visibility', 'scheduled')->where('post.scheduled_at', '2026-12-25T09:30')->where('wasPublished', false));
+});
+
+test('予約の日時は必須で、現在より後だけを指定できる', function (string $at, bool $valid) {
+    $this->travelTo('2026-12-24 10:00:30');
+
+    $response = $this->post('/admin/posts', schedule($at));
+
+    $valid ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors('scheduled_at');
+    $this->assertDatabaseCount('posts', $valid ? 1 : 0);
+})->with([
+    ['', false], ['明日', false], ['2026-12-25', false], ['2026-12-23T10:00', false], ['2026-12-24T10:00', false],
+    ['2026-12-24T10:01', true],
+]);
+
+test('予約を「今すぐ公開」に変えると、すぐに公開される', function () {
+    $this->travelTo($now = CarbonImmutable::parse('2026-12-24 10:00'));
+    $post = Post::factory()->scheduled()->create(['slug' => 'winter']);
+
+    $this->put("/admin/posts/{$post->id}", [...$this->input, 'visibility' => 'published'])->assertSessionHasNoErrors();
+
+    expect($post->refresh()->published_at->equalTo($now))->toBeTrue();
+    $this->get('/news/winter')->assertOk();
+});
+
+test('予約の日時を変えられ、下書きに戻すと日時が消える', function () {
+    $this->travelTo('2026-12-24 10:00');
+    $post = Post::factory()->scheduled()->create(['slug' => 'winter']);
+
+    $this->put("/admin/posts/{$post->id}", schedule('2027-01-05T08:00'))->assertSessionHasNoErrors();
+    expect($post->refresh()->published_at->format('Y-m-d H:i'))->toBe('2027-01-05 08:00');
+
+    $this->put("/admin/posts/{$post->id}", $this->input)->assertSessionHasNoErrors();
+    expect($post->refresh()->published_at)->toBeNull();
+
+    // 前の予約の日時に影響されず、公開した日時が付く
+    $this->travelTo('2026-12-26 10:00');
+    $this->put("/admin/posts/{$post->id}", [...$this->input, 'visibility' => 'published']);
+    expect($post->refresh()->published_at->format('Y-m-d H:i'))->toBe('2026-12-26 10:00');
+});
+
+test('一度公開したお知らせは、下書きに戻しても予約にできない', function (PostStatus $status) {
+    $post = Post::factory()->published()->create(['slug' => 'winter', 'status' => $status]);
+    $publishedAt = $post->fresh()->published_at;
+
+    $this->put("/admin/posts/{$post->id}", schedule(now()->addDay()->format('Y-m-d\TH:i')))->assertSessionHasErrors('visibility');
+
+    expect($post->refresh()->published_at->equalTo($publishedAt))->toBeTrue()->and($post->status)->toBe($status);
+})->with([PostStatus::Published, PostStatus::Draft]);
+
+test('編集中に予約の時刻が来ても、そのまま保存でき、公開日時は変わらない', function () {
+    $this->travelTo('2026-12-24 10:00');
+    $this->post('/admin/posts', schedule('2026-12-24T10:05'));
+    $post = Post::sole();
+
+    $this->travelTo('2026-12-24 10:06');
+    $this->put("/admin/posts/{$post->id}", [...schedule('2026-12-24T10:05'), 'title' => '直した題'])->assertSessionHasNoErrors();
+
+    expect($post->refresh()->title)->toBe('直した題')->and($post->published_at->format('H:i:s'))->toBe('10:05:00');
+    $this->get('/news/winter')->assertOk();
 });

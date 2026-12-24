@@ -24,6 +24,11 @@ class PostFactory extends Factory
         ];
     }
 
+    public function scheduled(string $at = '+1 day'): static
+    {
+        return $this->published($at);
+    }
+
     public function published(string $at = '-1 day'): static
     {
         return $this->state(['status' => PostStatus::Published, 'published_at' => now()->modify($at)]);

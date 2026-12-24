@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\PostStatus;
+use App\Enums\PostVisibility;
 use App\Models\Post;
 use App\Services\PostBodySanitizer;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +13,9 @@ use Illuminate\Validation\Rule;
 
 class SavePostRequest extends FormRequest
 {
+    /** 日時の入力欄(datetime-local)の形式 */
+    public const string DATE_FORMAT = 'Y-m-d\TH:i';
+
     private const int MAX_BODY_BYTES = 65_535;
 
     public function authorize(): bool
@@ -41,9 +45,66 @@ class SavePostRequest extends FormRequest
                 Rule::unique(Post::class)->ignore($this->route('post')),
             ],
             'body' => ['required', 'string', $this->bodyRule(...)],
-            'status' => ['required', Rule::enum(PostStatus::class)],
+            'visibility' => ['required', Rule::enum(PostVisibility::class), $this->visibilityRule(...)],
+            'scheduled_at' => [
+                'bail', 'exclude_unless:visibility,scheduled', 'required', 'date_format:'.self::DATE_FORMAT, $this->scheduledAtRule(...),
+            ],
             'thumbnail_id' => ['nullable', 'integer', 'exists:media,id'],
         ];
+    }
+
+    /**
+     * 公開の状態以外の、そのまま保存する項目。
+     *
+     * @return array<string, mixed>
+     */
+    public function content(): array
+    {
+        return $this->safe()->only(['title', 'body', 'thumbnail_id']);
+    }
+
+    public function visibility(): PostVisibility
+    {
+        return PostVisibility::from($this->validated('visibility'));
+    }
+
+    public function scheduledAt(): ?CarbonImmutable
+    {
+        $value = $this->validated('scheduled_at');
+
+        return $value === null ? null : CarbonImmutable::parse($value);
+    }
+
+    private function visibilityRule(string $attribute, mixed $value, Closure $fail): void
+    {
+        if ($value === PostVisibility::Scheduled->value && $this->isPublishedPost() && ! $this->keepsSchedule()) {
+            $fail('一度公開したお知らせは、予約にできません。');
+        }
+    }
+
+    private function scheduledAtRule(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! $this->isPublishedPost() && CarbonImmutable::parse($value)->lessThanOrEqualTo(now())) {
+            $fail(':attributeは現在より後にしてください。');
+        }
+    }
+
+    private function isPublishedPost(): bool
+    {
+        $post = $this->route('post');
+
+        return $post instanceof Post && $post->hasBeenPublished();
+    }
+
+    /**
+     * 編集している間に予約の時刻が来て、日時を変えずに保存した場合。公開済みとして扱う。
+     */
+    private function keepsSchedule(): bool
+    {
+        $post = $this->route('post');
+
+        return $post instanceof Post && $post->visibility() === PostVisibility::Published
+            && $post->published_at?->format(self::DATE_FORMAT) === $this->input('scheduled_at');
     }
 
     private function bodyRule(string $attribute, mixed $value, Closure $fail): void
@@ -70,7 +131,8 @@ class SavePostRequest extends FormRequest
             'title' => 'タイトル',
             'slug' => 'ページのURL',
             'body' => '本文',
-            'status' => '公開の状態',
+            'visibility' => '公開の状態',
+            'scheduled_at' => '公開する日時',
             'thumbnail_id' => '画像',
         ];
     }

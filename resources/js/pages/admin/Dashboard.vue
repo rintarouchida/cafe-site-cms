@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes/admin';
 import { index as contactsIndex, show } from '@/routes/admin/contacts';
 import { edit, index as postsIndex } from '@/routes/admin/posts';
-import type { ContactSummary } from '@/types';
+import type { ContactSummary, PostSummary } from '@/types';
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'ホーム', href: dashboard() }] },
@@ -15,7 +15,7 @@ defineOptions({
 defineProps<{
     newContactCount: number;
     contacts: ContactSummary[];
-    posts: { id: number; title: string; status: 'draft' | 'published' }[];
+    posts: PostSummary[];
 }>();
 </script>
 
@@ -106,8 +106,15 @@ defineProps<{
                             <span class="font-medium break-words">{{
                                 post.title
                             }}</span>
-                            <span class="mt-1 flex">
-                                <PostStatusBadge :status="post.status" />
+                            <span
+                                class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+                            >
+                                <PostStatusBadge
+                                    :visibility="post.visibility"
+                                />
+                                <span v-if="post.visibility === 'scheduled'"
+                                    >公開予定 {{ post.published_at }}</span
+                                >
                             </span>
                         </Link>
                     </li>

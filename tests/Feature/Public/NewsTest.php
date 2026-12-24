@@ -47,3 +47,18 @@ test('詳細に本文、画像、説明を出す', function () {
         ->assertSee('<h2>産地</h2>', false)
         ->assertSee('豆の写真');
 });
+
+test('予約中のお知らせは、公開日時まで一覧、トップ、詳細URLのどこにも出ず、時刻が来ると出る', function () {
+    $this->travelTo('2026-12-24 10:00');
+    $post = Post::factory()->scheduled('+1 hour')->create(['title' => '予約した記事']);
+
+    $this->travelTo('2026-12-24 10:59:59');
+    $this->get('/news')->assertOk()->assertDontSee('予約した記事');
+    $this->get('/')->assertOk()->assertDontSee('予約した記事');
+    $this->get("/news/{$post->slug}")->assertNotFound();
+
+    $this->travelTo('2026-12-24 11:00:00');
+    $this->get('/news')->assertSee('予約した記事');
+    $this->get('/')->assertSee('予約した記事');
+    $this->get("/news/{$post->slug}")->assertOk();
+});

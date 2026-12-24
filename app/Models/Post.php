@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PostStatus;
+use App\Enums\PostVisibility;
 use App\Policies\ContentPolicy;
 use Carbon\CarbonImmutable;
 use Database\Factories\PostFactory;
@@ -42,6 +43,53 @@ class Post extends Model
                 $post->published_at ??= CarbonImmutable::now();
             }
         });
+    }
+
+    /**
+     * 一度でも公開サイトに出たことがあるか。今は下書きの場合も含む。
+     */
+    public function hasBeenPublished(): bool
+    {
+        return $this->published_at !== null && $this->published_at->lessThanOrEqualTo(now());
+    }
+
+    public function visibility(): PostVisibility
+    {
+        return match (true) {
+            $this->status === PostStatus::Draft => PostVisibility::Draft,
+            $this->hasBeenPublished() => PostVisibility::Published,
+            default => PostVisibility::Scheduled,
+        };
+    }
+
+    /**
+     * 公開の状態を変える。一度公開したものは、最初の公開日時を変えない。
+     */
+    public function changeVisibility(PostVisibility $visibility, ?CarbonImmutable $scheduledAt = null): void
+    {
+        $this->status = $visibility === PostVisibility::Draft ? PostStatus::Draft : PostStatus::Published;
+
+        if (! $this->hasBeenPublished()) {
+            $this->published_at = match ($visibility) {
+                PostVisibility::Draft => null,
+                PostVisibility::Scheduled => $scheduledAt,
+                PostVisibility::Published => CarbonImmutable::now(),
+            };
+        }
+    }
+
+    /**
+     * 管理画面の一覧に出す項目。
+     *
+     * @return array<string, mixed>
+     */
+    public function toSummary(): array
+    {
+        return [
+            ...$this->only(['id', 'title', 'slug']),
+            'visibility' => $this->visibility(),
+            'published_at' => $this->published_at?->isoFormat('YYYY年M月D日 HH:mm'),
+        ];
     }
 
     public static function generateSlug(): string

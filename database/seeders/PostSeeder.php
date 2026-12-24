@@ -38,6 +38,10 @@ class PostSeeder extends Seeder
                 ->save();
         }
 
+        $this->create($authorId, '新年のごあいさつ', 'new-year-greeting', '<p>本年もどうぞよろしくお願いいたします。</p>', null, PostStatus::Published)
+            ->forceFill(['published_at' => now()->addDays(8)->setTime(10, 0)])
+            ->save();
+
         $this->create($authorId, '春の新メニュー(準備中)', 'spring-menu', '<p>内容を検討しています。</p>', null, PostStatus::Draft);
     }
 

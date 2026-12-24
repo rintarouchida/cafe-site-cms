@@ -17,10 +17,7 @@ class PostController extends Controller
         Gate::authorize('viewAny', Post::class);
 
         return Inertia::render('admin/posts/Index', [
-            'posts' => Post::query()->latest('id')->paginate(20)->through(fn (Post $post) => [
-                ...$post->only(['id', 'title', 'slug', 'status']),
-                'published_at' => $post->published_at?->isoFormat('YYYY年M月D日 HH:mm'),
-            ]),
+            'posts' => Post::query()->latest('id')->paginate(20)->through(fn (Post $post) => $post->toSummary()),
         ]);
     }
 
@@ -33,7 +30,8 @@ class PostController extends Controller
 
     public function store(SavePostRequest $request): RedirectResponse
     {
-        $post = new Post([...$request->validated(), 'slug' => $request->validated('slug') ?? Post::generateSlug()]);
+        $post = new Post([...$request->content(), 'slug' => $request->validated('slug') ?? Post::generateSlug()]);
+        $post->changeVisibility($request->visibility(), $request->scheduledAt());
         $post->user_id = $request->user()?->id;
         $post->save();
 
@@ -50,7 +48,9 @@ class PostController extends Controller
     public function update(SavePostRequest $request, Post $post): RedirectResponse
     {
         // URLを空にして保存したときは、今のURLを保つ
-        $post->update([...$request->validated(), 'slug' => $request->validated('slug') ?? $post->slug]);
+        $post->fill([...$request->content(), 'slug' => $request->validated('slug') ?? $post->slug]);
+        $post->changeVisibility($request->visibility(), $request->scheduledAt());
+        $post->save();
 
         return $this->done('お知らせを保存しました。');
     }
@@ -67,9 +67,14 @@ class PostController extends Controller
     private function form(?Post $post): Response
     {
         return Inertia::render('admin/posts/Form', [
-            'post' => $post?->only(['id', 'title', 'slug', 'body', 'status']),
+            'post' => $post ? [
+                ...$post->only(['id', 'title', 'slug', 'body']),
+                'visibility' => $post->visibility(),
+                'scheduled_at' => $post->hasBeenPublished() ? null : $post->published_at?->format(SavePostRequest::DATE_FORMAT),
+            ] : null,
             'thumbnail' => $post?->thumbnail?->toPicker(),
-            'wasPublished' => $post?->published_at !== null,
+            'wasPublished' => $post?->hasBeenPublished() ?? false,
+            'minScheduledAt' => now()->addMinute()->format(SavePostRequest::DATE_FORMAT),
             'urlPrefix' => route('news.index').'/',
         ]);
     }
