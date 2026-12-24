@@ -8,6 +8,7 @@ import {
     Mail,
     Newspaper,
     Store,
+    Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -29,6 +30,7 @@ import { index as mediaIndex } from '@/routes/admin/media';
 import { index as menuIndex } from '@/routes/admin/menu';
 import { index as postsIndex } from '@/routes/admin/posts';
 import { edit } from '@/routes/admin/shop';
+import { index as usersIndex } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -42,6 +44,9 @@ const mainNavItems = computed<NavItem[]>(() => [
     { title: '画像', href: mediaIndex(), icon: Image },
     ...(page.props.auth.can.manageShop
         ? [{ title: '店舗情報', href: edit(), icon: Store }]
+        : []),
+    ...(page.props.auth.can.manageUsers
+        ? [{ title: 'スタッフ', href: usersIndex(), icon: Users }]
         : []),
 ]);
 </script>

@@ -14,8 +14,6 @@ use Inertia\Response;
 
 class ContactController extends Controller
 {
-    private const string DATE_FORMAT = 'YYYY年M月D日 HH:mm';
-
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Contact::class);
@@ -27,7 +25,7 @@ class ContactController extends Controller
                 ->when($status, fn ($query) => $query->where('status', $status))
                 ->latest()->latest('id')
                 ->paginate(20)->withQueryString()
-                ->through(fn (Contact $contact) => $this->summary($contact)),
+                ->through(fn (Contact $contact) => $contact->toSummary()),
             'status' => $status,
             'statuses' => ContactStatus::options(),
         ]);
@@ -39,9 +37,9 @@ class ContactController extends Controller
 
         return Inertia::render('admin/contacts/Show', [
             'contact' => [
-                ...$this->summary($contact),
+                ...$contact->toSummary(),
                 ...$contact->only(['email', 'phone', 'body']),
-                'completed_at' => $contact->completed_at?->isoFormat(self::DATE_FORMAT),
+                'completed_at' => $contact->completed_at?->isoFormat('YYYY年M月D日 HH:mm'),
             ],
             'statuses' => ContactStatus::options(),
             'canDelete' => $request->user()?->can('delete', $contact) ?? false,
@@ -66,19 +64,5 @@ class ContactController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => '問い合わせを削除しました。']);
 
         return to_route('admin.contacts.index');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function summary(Contact $contact): array
-    {
-        return [
-            ...$contact->only(['id', 'name', 'status']),
-            'status_label' => $contact->status->label(),
-            'created_at' => $contact->created_at->isoFormat(self::DATE_FORMAT),
-            'notified' => $contact->notified_at !== null,
-            'auto_replied' => $contact->auto_replied_at !== null,
-        ];
     }
 }

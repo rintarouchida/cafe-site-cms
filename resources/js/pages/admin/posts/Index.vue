@@ -2,7 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import DeleteButton from '@/components/DeleteButton.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
-import { Badge } from '@/components/ui/badge';
+import PostStatusBadge from '@/components/PostStatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { create, destroy, edit, index } from '@/routes/admin/posts';
 import { show } from '@/routes/news';
@@ -45,19 +45,7 @@ defineProps<{
                     <p
                         class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
                     >
-                        <Badge
-                            :variant="
-                                post.status === 'published'
-                                    ? 'default'
-                                    : 'outline'
-                            "
-                        >
-                            {{
-                                post.status === 'published'
-                                    ? '公開中'
-                                    : '下書き'
-                            }}
-                        </Badge>
+                        <PostStatusBadge :status="post.status" />
                         <span v-if="post.published_at">
                             公開日 {{ post.published_at }}
                         </span>

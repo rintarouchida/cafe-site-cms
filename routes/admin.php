@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BusinessHourController;
 use App\Http\Controllers\Admin\ContactController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryPhotoController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuCategoryController;
@@ -9,10 +10,12 @@ use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ShopSettingController;
 use App\Http\Controllers\Admin\SpecialClosureController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    Route::inertia('/', 'admin/Dashboard')->name('dashboard');
+// auth.session:パスワードが変わったら、ほかの端末をログアウトさせる
+Route::middleware(['auth', 'auth.session'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::resource('contacts', ContactController::class)->only(['index', 'show', 'update', 'destroy']);
 
@@ -30,6 +33,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     Route::resource('gallery', GalleryPhotoController::class)->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['gallery' => 'galleryPhoto']);
+
+    Route::resource('users', UserController::class)->except('show');
 
     Route::get('shop', [ShopSettingController::class, 'edit'])->name('shop.edit');
     Route::put('shop', [ShopSettingController::class, 'update'])->name('shop.update');

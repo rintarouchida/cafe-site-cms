@@ -48,6 +48,22 @@ class Contact extends Model
     }
 
     /**
+     * 一覧に出す項目。連絡先と本文は含めない。
+     *
+     * @return array<string, mixed>
+     */
+    public function toSummary(): array
+    {
+        return [
+            ...$this->only(['id', 'name', 'status']),
+            'status_label' => $this->status->label(),
+            'created_at' => $this->created_at->isoFormat('YYYY年M月D日 HH:mm'),
+            'notified' => $this->notified_at !== null,
+            'auto_replied' => $this->auto_replied_at !== null,
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
