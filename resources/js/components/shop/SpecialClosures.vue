@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { useForm } from '@inertiajs/vue3';
+import DeleteButton from '@/components/DeleteButton.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { destroy, store } from '@/routes/admin/shop/closures';
@@ -29,24 +21,6 @@ const add = () =>
         preserveScroll: true,
         onSuccess: () => form.reset(),
     });
-
-const target = ref<SpecialClosure | null>(null);
-const deleting = ref(false);
-
-const remove = () => {
-    if (!target.value) {
-        return;
-    }
-
-    router.visit(destroy(target.value.id), {
-        preserveScroll: true,
-        onStart: () => (deleting.value = true),
-        onFinish: () => {
-            deleting.value = false;
-            target.value = null;
-        },
-    });
-};
 </script>
 
 <template>
@@ -72,15 +46,12 @@ const remove = () => {
                             {{ closure.reason }}
                         </p>
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        :aria-label="`${closure.date}の臨時休業を削除`"
-                        @click="target = closure"
-                    >
-                        削除
-                    </Button>
+                    <DeleteButton
+                        :action="destroy(closure.id)"
+                        title="臨時休業日を削除しますか?"
+                        :description="`${closure.date}の臨時休業を取り消します。`"
+                        :label="`${closure.date}の臨時休業を削除`"
+                    />
                 </li>
             </ul>
             <p v-else class="text-sm">今日以降の臨時休業日はありません。</p>
@@ -112,31 +83,4 @@ const remove = () => {
             </form>
         </CardContent>
     </Card>
-
-    <Dialog
-        :open="target !== null"
-        @update:open="(open) => !open && (target = null)"
-    >
-        <DialogContent>
-            <DialogHeader>
-                <DialogTitle>臨時休業日を削除しますか?</DialogTitle>
-                <DialogDescription>
-                    {{ target?.date }}の臨時休業を取り消します。
-                </DialogDescription>
-            </DialogHeader>
-            <DialogFooter class="gap-2">
-                <Button type="button" variant="outline" @click="target = null">
-                    やめる
-                </Button>
-                <Button
-                    type="button"
-                    variant="destructive"
-                    :disabled="deleting"
-                    @click="remove"
-                >
-                    削除する
-                </Button>
-            </DialogFooter>
-        </DialogContent>
-    </Dialog>
 </template>

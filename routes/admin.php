@@ -1,12 +1,29 @@
 <?php
 
 use App\Http\Controllers\Admin\BusinessHourController;
+use App\Http\Controllers\Admin\GalleryPhotoController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MenuCategoryController;
+use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\ShopSettingController;
 use App\Http\Controllers\Admin\SpecialClosureController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::inertia('/', 'admin/Dashboard')->name('dashboard');
+
+    Route::get('media/picker', [MediaController::class, 'picker'])->name('media.picker');
+    Route::resource('media', MediaController::class)->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['media' => 'media']);
+
+    Route::get('menu', [MenuItemController::class, 'index'])->name('menu.index');
+    Route::resource('menu/categories', MenuCategoryController::class)->only(['store', 'update', 'destroy'])
+        ->names('menu.categories')->parameters(['categories' => 'menuCategory']);
+    Route::resource('menu/items', MenuItemController::class)->except(['index', 'show'])
+        ->names('menu.items')->parameters(['items' => 'menuItem']);
+
+    Route::resource('gallery', GalleryPhotoController::class)->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['gallery' => 'galleryPhoto']);
 
     Route::get('shop', [ShopSettingController::class, 'edit'])->name('shop.edit');
     Route::put('shop', [ShopSettingController::class, 'update'])->name('shop.update');

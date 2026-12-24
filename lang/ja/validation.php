@@ -14,12 +14,16 @@ return [
     'date_format' => ':attributeの形式が正しくありません。',
     'distinct' => ':attributeが重複しています。',
     'email' => ':attributeは正しいメールアドレスの形式で入力してください。',
+    'exists' => '選んだ:attributeが見つかりません。',
+    'file' => ':attributeはファイルで指定してください。',
     'integer' => ':attributeは整数で入力してください。',
     'list' => ':attributeの形式が正しくありません。',
     'max' => [
+        'file' => ':attributeは10MB以下にしてください。',
         'numeric' => ':attributeは:max以下にしてください。',
         'string' => ':attributeは:max文字以内で入力してください。',
     ],
+    'mimetypes' => ':attributeはJPEG、PNG、WebPのいずれかにしてください。',
     'min' => [
         'numeric' => ':attributeは:min以上にしてください。',
         'string' => ':attributeは:min文字以上で入力してください。',
@@ -38,6 +42,7 @@ return [
     ],
     'string' => ':attributeは文字で入力してください。',
     'unique' => 'この:attributeはすでに登録されています。',
+    'uploaded' => ':attributeをアップロードできませんでした。10MB以下か確認してください。',
 
     'custom' => [
         'date' => [

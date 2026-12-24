@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutGrid, Store } from '@lucide/vue';
+import { Coffee, Image, Images, LayoutGrid, Store } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -15,6 +15,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes/admin';
+import { index as galleryIndex } from '@/routes/admin/gallery';
+import { index as mediaIndex } from '@/routes/admin/media';
+import { index as menuIndex } from '@/routes/admin/menu';
 import { edit } from '@/routes/admin/shop';
 import type { NavItem } from '@/types';
 
@@ -22,6 +25,9 @@ const page = usePage();
 
 const mainNavItems = computed<NavItem[]>(() => [
     { title: 'ホーム', href: dashboard(), icon: LayoutGrid },
+    { title: 'メニュー', href: menuIndex(), icon: Coffee },
+    { title: 'ギャラリー', href: galleryIndex(), icon: Images },
+    { title: '画像', href: mediaIndex(), icon: Image },
     ...(page.props.auth.can.manageShop
         ? [{ title: '店舗情報', href: edit(), icon: Store }]
         : []),

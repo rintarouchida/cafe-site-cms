@@ -46,3 +46,4 @@ yarn-error.log
 
 # このプロジェクト固有
 /conversation_log.txt
+/docs/dialogue

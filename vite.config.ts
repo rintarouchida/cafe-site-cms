@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/public.css',
                 'resources/js/app.ts',
+                'resources/js/public/gallery.ts',
             ],
             refresh: true,
         }),
